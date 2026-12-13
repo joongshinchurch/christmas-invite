@@ -96,8 +96,10 @@ if(window.ResizeObserver) new ResizeObserver(size).observe(first);
 const img1=first.querySelector('img');
 if(img1.complete&&img1.naturalWidth) startSnow(); else img1.addEventListener('load',startSnow);
 
-// 배경음악 (music.mp3, 반복 재생)
-const audio=new Audio('music.mp3');audio.loop=true;audio.preload='auto';audio.volume=.6;
+// 배경음악 (music-90.mp3, 원본 대비 90% 속도, 반복 재생)
+// 아이폰 무음 모드를 따름: 무음 스위치가 켜져 있으면 소리 없음 (iOS 16.4 이상)
+try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+const audio=new Audio('music-90.mp3');audio.loop=true;audio.preload='auto';audio.volume=.6;
 let on=false;
 const mute=document.getElementById('mute');
 function setIcon(){mute.classList.toggle('on',on);mute.setAttribute('aria-label',on?'음악 끄기':'음악 켜기')}
