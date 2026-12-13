@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="중신교회 크리스마스 이브 페스티벌">
 <meta property="og:description" content="2026.12.24(목) 중신교회 1층 성전 · 소중한 당신을 초대합니다">
-<meta property="og:image" content="https://joongshinchurch.github.io/christmas-invite/images/thumb-wide.jpg">
+<meta property="og:image" content="https://joongshinchurch.github.io/christmas-invite/images/thumb-wide2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://joongshinchurch.github.io/christmas-invite/">
@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 <body>
 <style>
 #book{height:100dvh;overflow-y:auto;max-width:520px;margin:0 auto;background:#287467}
-.page{display:block;line-height:0}
+.page{display:block;line-height:0;position:relative}
 .page img{width:100%;height:auto;display:block}
 .ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:12px}
 .ph h2{margin:0;font-size:38px;line-height:1.1}
@@ -35,13 +35,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 <main id="book"></main>
 
 <style>
-#snow{position:fixed;inset:0;pointer-events:none;z-index:5;width:100%;height:100%}
+#snow{position:absolute;left:0;top:0;pointer-events:none;width:100%;height:100%}
 #mute:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #mute{position:fixed;right:16px;bottom:16px;z-index:8;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff55;background:#1d5a4fcc;color:var(--ink);font-size:20px;cursor:pointer}
 #hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:7;font-size:13px;opacity:.7;animation:bob 1.6s infinite}
 @keyframes bob{50%{transform:translate(-50%,-6px)}}
 </style>
-<canvas id="snow"></canvas>
 <button id="mute" aria-label="음악 켜기">✕</button>
 <div id="hint">아래로 내려 보세요 ↓</div>
 
@@ -60,13 +59,17 @@ book.innerHTML = PAGES.length
   ? PAGES.map((s,i)=>`<section class="page"><img src="${s}" alt="초대장 ${i+1}페이지" ${i?'loading="lazy"':''}></section>`).join('')
   : SAMPLE.map(([c,t,d])=>`<section class="page" style="background:${c}"><div class="ph"><h2>${t}</h2><p>${d}</p><small>예시 화면입니다</small></div></section>`).join('');
 
-// 눈 내리는 효과
-const cv = document.getElementById('snow'), cx = cv.getContext('2d');
+// 눈 내리는 효과: 맨 위 첫 이미지(바닥이 끝나는 곳까지)에만 적용
+const cv = document.createElement('canvas'); cv.id='snow';
+const first = book.querySelector('.page'); first.appendChild(cv);
+const cx = cv.getContext('2d');
 let W,H,flakes=[];
-const size=()=>{const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0)};
+const size=()=>{const r=devicePixelRatio||1;W=first.clientWidth;H=first.clientHeight;if(!W||!H)return;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0)};
 size(); addEventListener('resize',size);
-const N = Math.min(120, Math.round(innerWidth/4));
-for(let i=0;i<N;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,s:.4+Math.random()*1.2,w:Math.random()*6.28});
+if(window.ResizeObserver) new ResizeObserver(size).observe(first);
+first.querySelector('img').addEventListener('load',size);
+const N = Math.min(90, Math.round(innerWidth/5));
+for(let i=0;i<N;i++) flakes.push({x:Math.random()*(W||400),y:Math.random()*(H||600),r:1+Math.random()*3,s:.4+Math.random()*1.2,w:Math.random()*6.28});
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tick(){
   cx.clearRect(0,0,W,H); cx.fillStyle='rgba(255,255,255,.85)';
@@ -79,56 +82,24 @@ function tick(){
 }
 tick();
 
-// 배경음악: '기쁘다 구주 오셨네'(1839년 곡, 저작권 만료) 멜로디를 오르골 소리로 직접 연주
-const D4=293.7,E4=329.6,Fs4=370,G4=392,A4=440,B4=493.9,Cs5=554.4,D5=587.3;
-const L=[[D5,.5],[D5,.5],[Cs5,.5],[B4,.5],[A4,.5],[A4,.75],[G4,.25],[Fs4,.5]];
-const SONG=[[D5,1],[Cs5,.75],[B4,.25],[A4,1.5],[G4,.5],[Fs4,1],[E4,1],[D4,1.5],
-  [A4,.5],[B4,1.5],[B4,.5],[Cs5,1.5],[Cs5,.5],[D5,2.5],
-  ...L,...L,
-  [Fs4,.5],[Fs4,.5],[Fs4,.5],[Fs4,.5],[Fs4,.25],[G4,.25],[A4,1.5],[G4,.25],[Fs4,.25],
-  [E4,.5],[E4,.5],[E4,.5],[E4,.25],[Fs4,.25],[G4,1.5],[Fs4,.25],[E4,.25],
-  [D4,.5],[D5,1],[B4,.5],[A4,.75],[G4,.25],[Fs4,.5],[G4,.5],[Fs4,1],[E4,1],[D4,3]];
-const BEAT=.55;
-let ac,master,timer,on=false;
-function bell(f,t,dur){
-  [[1,.5],[2,.15],[3.01,.06]].forEach(([m,v])=>{
-    const o=ac.createOscillator(),g=ac.createGain();
-    o.type='sine';o.frequency.value=f*m;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);
-    g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(1.2,dur*1.4));
-    o.connect(g).connect(master);o.start(t);o.stop(t+Math.max(1.3,dur*1.5));
-  });
-}
-function playSong(){
-  let t=ac.currentTime+.2;
-  for(const [f,b] of SONG){bell(f,t,b*BEAT);if(b>=1.5)bell(f/2,t,b*BEAT);t+=b*BEAT}
-  const len=SONG.reduce((a,[,b])=>a+b,0)*BEAT+2;
-  timer=setTimeout(()=>on&&playSong(),len*1000);
-}
-function startMusic(){
-  try{
-    ac=new (window.AudioContext||window.webkitAudioContext)();
-    master=ac.createGain();master.gain.value=.35;
-    const d=ac.createDelay();d.delayTime.value=.28;const fb=ac.createGain();fb.gain.value=.25;
-    master.connect(ac.destination);master.connect(d);d.connect(fb).connect(d);d.connect(ac.destination);
-    on=true;playSong();
-  }catch(e){}
-}
+// 배경음악 (music.mp3, 반복 재생)
+const audio=new Audio('music.mp3');audio.loop=true;audio.preload='auto';audio.volume=.6;
+let on=false;
 const mute=document.getElementById('mute');
 function setIcon(){mute.textContent=on?'♪':'✕';mute.setAttribute('aria-label',on?'음악 끄기':'음악 켜기')}
-function toggle(){
-  if(!ac){startMusic();setIcon();return}
-  if(on){ac.suspend();on=false}else{ac.resume();on=true}
-  setIcon();
-}
+function play(){audio.play().then(()=>{on=true;setIcon()}).catch(()=>{})}
+function toggle(){if(on){audio.pause();on=false;setIcon()}else play()}
 mute.addEventListener('click',toggle);
 // 브라우저 정책상 소리는 사용자가 화면을 처음 터치할 때 시작됩니다
+let started=false;
 function firstTouch(e){
-  if(mute.contains(e.target))return;
-  removeEventListener('pointerup',firstTouch);removeEventListener('keydown',firstTouch);
-  if(!ac){startMusic();setIcon()}
+  if(started||mute.contains(e.target))return;
+  started=true;removeEventListener('pointerup',firstTouch);removeEventListener('keydown',firstTouch);
+  play();
 }
 addEventListener('pointerup',firstTouch);addEventListener('keydown',firstTouch);
+// 버튼으로 먼저 켠 경우에도 첫 터치 자동 재생이 중복되지 않도록
+mute.addEventListener('click',()=>{started=true});
 book.addEventListener('scroll',()=>{const h=document.getElementById('hint');if(h&&book.scrollTop>40)h.remove()},{passive:true});
 }
 </script>
