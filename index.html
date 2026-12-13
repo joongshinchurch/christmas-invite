@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>중신교회 크리스마스 이브 페스티벌</title>
-<meta name="description" content="2026.12.24(목) 중신교회 1층 성전에서 열리는 크리스마스 이브 페스티벌에 여러분을 초대합니다.">
+<meta name="claude:search" content="교회 크리스마스 이브 페스티벌 모바일 초대장입니다. 첫 화면을 터치하면 캐럴 오르골 음악이 시작되고, 눈이 내리는 화면에서 초대장 페이지를 위아래로 넘겨 봅니다. 모바일 청첩장이나 웹 초대장과 비슷한 형식입니다.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="중신교회 크리스마스 이브 페스티벌">
 <meta property="og:description" content="2026.12.24(목) 중신교회 1층 성전 · 소중한 당신을 초대합니다">
+<meta property="og:url" content="https://joongshinchurch.github.io/christmas-invite/">
+<meta property="og:locale" content="ko_KR">
 <meta property="og:image" content="https://joongshinchurch.github.io/christmas-invite/images/thumb.jpg">
 <meta property="og:image:width" content="800">
 <meta property="og:image:height" content="800">
-<meta property="og:url" content="https://joongshinchurch.github.io/christmas-invite/">
-<meta property="og:locale" content="ko_KR">
+<meta name="description" content="2026.12.24(목) 중신교회 1층 성전 · 소중한 당신을 초대합니다">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -35,15 +36,15 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 <main id="book"></main>
 
 <style>
-#snow{position:fixed;inset:0;pointer-events:none;z-index:5;width:100%;height:100%}
-#mute:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:11;width:100%;height:100%}
 #mute{position:fixed;right:16px;bottom:16px;z-index:8;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff55;background:#1d5a4fcc;color:var(--ink);font-size:20px;cursor:pointer}
-#hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:7;font-size:13px;opacity:.7;animation:bob 1.6s infinite}
+#hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:7;font-size:14px;color:#fff;background:#1d5a4fe6;padding:8px 16px;border-radius:20px;white-space:nowrap;animation:bob 1.6s infinite}
 @keyframes bob{50%{transform:translate(-50%,-6px)}}
 </style>
 <canvas id="snow"></canvas>
-<button id="mute" aria-label="음악 켜기">✕</button>
-<div id="hint">아래로 내려 보세요 ↓</div>
+
+<button id="mute" aria-label="음악 켜기">♪</button>
+<div id="hint">화면을 터치하면 음악이 나와요 ♪</div>
 
 <script>
 {
@@ -70,17 +71,22 @@ for(let i=0;i<N;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.r
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tick(){
   cx.clearRect(0,0,W,H); cx.fillStyle='rgba(255,255,255,.85)';
+  // 눈은 첫 이미지 영역에만 내림
+  let lim=H; const first=book.querySelector('.page');
+  if(first){lim=Math.max(0,Math.min(H,first.getBoundingClientRect().bottom))}
+  cx.save(); cx.beginPath(); cx.rect(0,0,W,lim); cx.clip();
   for(const f of flakes){
     f.y+=f.s; f.w+=.01; f.x+=Math.sin(f.w)*.5;
     if(f.y>H+5){f.y=-5;f.x=Math.random()*W}
     cx.beginPath(); cx.arc(f.x,f.y,f.r,0,6.28); cx.fill();
   }
+  cx.restore();
   if(!still) requestAnimationFrame(tick);
 }
 tick();
 
-// 배경음악: '기쁘다 구주 오셨네'(1839년 곡, 저작권 만료) 멜로디를 오르골 소리로 직접 연주
-const D4=293.7,E4=329.6,Fs4=370,G4=392,A4=440,B4=493.9,Cs5=554.4,D5=587.3;
+// 배경음악: '기쁘다 구주 오셨네'(1839년 곡, 저작권 만료) 멜로디를 밝은 오르골 소리로 직접 연주
+const O=2,D4=293.7*O,E4=329.6*O,Fs4=370*O,G4=392*O,A4=440*O,B4=493.9*O,Cs5=554.4*O,D5=587.3*O;
 const L=[[D5,.5],[D5,.5],[Cs5,.5],[B4,.5],[A4,.5],[A4,.75],[G4,.25],[Fs4,.5]];
 const SONG=[[D5,1],[Cs5,.75],[B4,.25],[A4,1.5],[G4,.5],[Fs4,1],[E4,1],[D4,1.5],
   [A4,.5],[B4,1.5],[B4,.5],[Cs5,1.5],[Cs5,.5],[D5,2.5],
@@ -88,47 +94,67 @@ const SONG=[[D5,1],[Cs5,.75],[B4,.25],[A4,1.5],[G4,.5],[Fs4,1],[E4,1],[D4,1.5],
   [Fs4,.5],[Fs4,.5],[Fs4,.5],[Fs4,.5],[Fs4,.25],[G4,.25],[A4,1.5],[G4,.25],[Fs4,.25],
   [E4,.5],[E4,.5],[E4,.5],[E4,.25],[Fs4,.25],[G4,1.5],[Fs4,.25],[E4,.25],
   [D4,.5],[D5,1],[B4,.5],[A4,.75],[G4,.25],[Fs4,.5],[G4,.5],[Fs4,1],[E4,1],[D4,3]];
-const BEAT=.55;
-let ac,master,timer,on=false;
-function bell(f,t,dur){
-  [[1,.5],[2,.15],[3.01,.06]].forEach(([m,v])=>{
-    const o=ac.createOscillator(),g=ac.createGain();
+// 반주: 2박마다 화음 (D-A-G-D 진행을 오르골 저음으로 가볍게)
+const CH={D:[146.8,220,293.7],A:[110,164.8,277.2],G:[98,146.8,246.9],E:[164.8,207.7,246.9]};
+const BARS='D D A D G A D D D D D D D A A A D D A D'.split(' ');
+const BEAT=.42;
+// 곡을 미리 오디오 파일(WAV)로 만들어 두고, 터치하면 <audio>로 반복 재생 (아이폰 무음 모드에서도 재생됨)
+const SR=22050, TOTAL=SONG.reduce((x,[,b])=>x+b,0)*BEAT+2.5;
+const audio=new Audio(); audio.loop=true; audio.preload='auto'; audio.volume=.8;
+let on=false, ready=null;
+function bell(ctx,out,f,t,dur){
+  [[1,.55],[2.76,.10],[5.4,.035],[8.9,.015]].forEach(([m,v])=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
     o.type='sine';o.frequency.value=f*m;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);
-    g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(1.2,dur*1.4));
-    o.connect(g).connect(master);o.start(t);o.stop(t+Math.max(1.3,dur*1.5));
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);
+    g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.9,dur*1.2)/(m>2?2.5:1));
+    o.connect(g).connect(out);o.start(t);o.stop(t+Math.max(1.3,dur*1.5));
   });
 }
-function playSong(){
-  let t=ac.currentTime+.2;
-  for(const [f,b] of SONG){bell(f,t,b*BEAT);if(b>=1.5)bell(f/2,t,b*BEAT);t+=b*BEAT}
-  const len=SONG.reduce((a,[,b])=>a+b,0)*BEAT+2;
-  timer=setTimeout(()=>on&&playSong(),len*1000);
+function toWav(buf){
+  const d=buf.getChannelData(0),n=d.length,v=new DataView(new ArrayBuffer(44+n*2));
+  const w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  let peak=0;for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(d[i]));const k=peak>0?.9/peak:1;
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]*k))*32767,true);
+  return new Blob([v],{type:'audio/wav'});
 }
-function startMusic(){
-  try{
-    ac=new (window.AudioContext||window.webkitAudioContext)();
-    master=ac.createGain();master.gain.value=.35;
-    const d=ac.createDelay();d.delayTime.value=.28;const fb=ac.createGain();fb.gain.value=.25;
-    master.connect(ac.destination);master.connect(d);d.connect(fb).connect(d);d.connect(ac.destination);
-    on=true;playSong();
-  }catch(e){}
+function render(){
+  const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!OAC)return Promise.resolve(false);
+  const ctx=new OAC(1,Math.ceil(TOTAL*SR),SR);
+  const master=ctx.createGain();master.gain.value=.35;
+  const d=ctx.createDelay();d.delayTime.value=.21;const fb=ctx.createGain();fb.gain.value=.2;
+  master.connect(ctx.destination);master.connect(d);d.connect(fb).connect(d);d.connect(ctx.destination);
+  let t=.1;
+  const t0=t;for(const [f,b] of SONG){bell(ctx,master,f,t,b*BEAT);t+=b*BEAT}
+  const acc=ctx.createGain();acc.gain.value=.45;acc.connect(master);
+  BARS.forEach((c,i)=>{const n=CH[c],bt=t0+i*2*BEAT;[0,1,2,1].forEach((k,j)=>bell(ctx,acc,n[k]*2,bt+j*.5*BEAT,BEAT))});
+  return new Promise(res=>{
+    ctx.oncomplete=e=>{audio.src=URL.createObjectURL(toWav(e.renderedBuffer));res(true)};
+    const p=ctx.startRendering(); if(p&&p.catch)p.catch(()=>res(false));
+  });
+}
+try{ready=render()}catch(e){ready=Promise.resolve(false)}
+function play(){
+  const go=()=>{const p=audio.play();if(p&&p.catch)p.catch(()=>{});on=true;setBtn()};
+  if(audio.src)go(); else ready.then(ok=>ok&&go());
 }
 const mute=document.getElementById('mute');
-function setIcon(){mute.textContent=on?'♪':'✕';mute.setAttribute('aria-label',on?'음악 끄기':'음악 켜기')}
-function toggle(){
-  if(!ac){startMusic();setIcon();return}
-  if(on){ac.suspend();on=false}else{ac.resume();on=true}
-  setIcon();
+function setBtn(){mute.style.opacity=on?1:.75;mute.textContent=on?'♪':'✕';mute.setAttribute('aria-label',on?'음악 끄기':'음악 켜기')}
+mute.addEventListener('click',()=>{ started=true; if(on){audio.pause();on=false;setBtn()} else play() });
+mute.style.opacity=.75;
+// 표지 없이 바로 초대장 표시: 화면을 처음 터치(클릭)할 때 음악 시작
+let started=false;
+function firstTap(e){
+  if(started)return; if(e&&e.target&&e.target.closest&&e.target.closest('#mute'))return;
+  started=true; play();
+  const h=document.getElementById('hint'); if(h)h.textContent='아래로 내려 보세요 ↓';
+  ['touchend','click','keydown'].forEach(t=>removeEventListener(t,firstTap,true));
 }
-mute.addEventListener('click',toggle);
-// 브라우저 정책상 소리는 사용자가 화면을 처음 터치할 때 시작됩니다
-function firstTouch(e){
-  if(mute.contains(e.target))return;
-  removeEventListener('pointerup',firstTouch);removeEventListener('keydown',firstTouch);
-  if(!ac){startMusic();setIcon()}
-}
-addEventListener('pointerup',firstTouch);addEventListener('keydown',firstTouch);
+['touchend','click','keydown'].forEach(t=>addEventListener(t,firstTap,true));
 book.addEventListener('scroll',()=>{const h=document.getElementById('hint');if(h&&book.scrollTop>40)h.remove()},{passive:true});
 }
 </script>
