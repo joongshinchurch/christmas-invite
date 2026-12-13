@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>중신교회 크리스마스 이브 페스티벌</title>
-<meta name="claude:search" content="교회 크리스마스 이브 페스티벌 모바일 초대장입니다. 첫 화면을 터치하면 캐럴 오르골 음악이 시작되고, 눈이 내리는 화면에서 초대장 페이지를 위아래로 넘겨 봅니다. 모바일 청첩장이나 웹 초대장과 비슷한 형식입니다.">
+<meta name="description" content="2026.12.24(목) 중신교회 1층 성전에서 열리는 크리스마스 이브 페스티벌에 여러분을 초대합니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="중신교회 크리스마스 이브 페스티벌">
+<meta property="og:description" content="2026.12.24(목) 중신교회 1층 성전 · 소중한 당신을 초대합니다">
+<meta property="og:image" content="https://joongshinchurch.github.io/christmas-invite/images/thumb.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
+<meta property="og:url" content="https://joongshinchurch.github.io/christmas-invite/">
+<meta property="og:locale" content="ko_KR">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -28,24 +36,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 
 <style>
 #snow{position:fixed;inset:0;pointer-events:none;z-index:5;width:100%;height:100%}
-#cover{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(circle at 50% 35%,#3a8f7f,#1d5a4f 75%);text-align:center;padding:24px;transition:opacity .8s}
-#cover h1{margin:0;font-size:36px;line-height:1.2}
-#cover p{margin:0;opacity:.8}
-#open{font:700 18px "Gowun Batang",serif;background:var(--gold);color:#1a1408;border:0;border-radius:40px;padding:14px 32px;min-height:48px;cursor:pointer}
-#open:focus-visible,#mute:focus-visible{outline:3px solid #fff;outline-offset:3px}
-#mute{position:fixed;right:16px;bottom:16px;z-index:8;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff55;background:#1d5a4fcc;color:var(--ink);font-size:20px;cursor:pointer;display:none}
+#mute:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#mute{position:fixed;right:16px;bottom:16px;z-index:8;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff55;background:#1d5a4fcc;color:var(--ink);font-size:20px;cursor:pointer}
 #hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:7;font-size:13px;opacity:.7;animation:bob 1.6s infinite}
 @keyframes bob{50%{transform:translate(-50%,-6px)}}
 </style>
 <canvas id="snow"></canvas>
-<div id="cover">
-  <p>Merry Christmas</p>
-  <h1>중신교회<br>크리스마스 이브<br>페스티벌</h1>
-  <p>2026.12.24(목)</p>
-  <button id="open">터치해서 초대장 열기</button>
-  <p style="font-size:13px">음악이 함께 재생됩니다</p>
-</div>
-<button id="mute" aria-label="음악 끄기">♪</button>
+<button id="mute" aria-label="음악 켜기">✕</button>
 <div id="hint">아래로 내려 보세요 ↓</div>
 
 <script>
@@ -118,17 +115,20 @@ function startMusic(){
   }catch(e){}
 }
 const mute=document.getElementById('mute');
-mute.addEventListener('click',()=>{
-  if(!ac)return;
-  if(on){ac.suspend();on=false;mute.textContent='✕';mute.setAttribute('aria-label','음악 켜기')}
-  else{ac.resume();on=true;mute.textContent='♪';mute.setAttribute('aria-label','음악 끄기')}
-});
-document.getElementById('open').addEventListener('click',()=>{
-  startMusic();
-  const c=document.getElementById('cover');c.style.opacity=0;
-  setTimeout(()=>c.remove(),800);
-  mute.style.display='block';
-});
+function setIcon(){mute.textContent=on?'♪':'✕';mute.setAttribute('aria-label',on?'음악 끄기':'음악 켜기')}
+function toggle(){
+  if(!ac){startMusic();setIcon();return}
+  if(on){ac.suspend();on=false}else{ac.resume();on=true}
+  setIcon();
+}
+mute.addEventListener('click',toggle);
+// 브라우저 정책상 소리는 사용자가 화면을 처음 터치할 때 시작됩니다
+function firstTouch(e){
+  if(mute.contains(e.target))return;
+  removeEventListener('pointerup',firstTouch);removeEventListener('keydown',firstTouch);
+  if(!ac){startMusic();setIcon()}
+}
+addEventListener('pointerup',firstTouch);addEventListener('keydown',firstTouch);
 book.addEventListener('scroll',()=>{const h=document.getElementById('hint');if(h&&book.scrollTop>40)h.remove()},{passive:true});
 }
 </script>
