@@ -8,11 +8,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="중신교회 크리스마스 이브 페스티벌에 초대합니다">
 <meta property="og:description" content="2026.12.24(목) 중신교회 1층 성전">
-<meta property="og:image" content="https://joongshinchurch.github.io/christmas-invite/images/thumb-wide2.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="https://joongshinchurch.github.io/christmas-invite/images/thumb.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
 <meta property="og:url" content="https://joongshinchurch.github.io/christmas-invite/">
 <meta property="og:locale" content="ko_KR">
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js" integrity="sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -32,7 +33,17 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .ph p{margin:0;font-size:17px;opacity:.85}
 .ph small{position:absolute;bottom:56px;font-size:13px;opacity:.6}
 </style>
+<style>
+#share{background:#3d7466;padding:28px 24px 96px;text-align:center;line-height:1.5}
+#kshare{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:400px;margin:0 auto;min-height:60px;border:0;border-radius:12px;background:#fee500;color:#191919;font:700 19px/1 "Gowun Batang",serif;cursor:pointer;box-shadow:0 2px 0 #00000022}
+#kshare svg{width:30px;height:30px;flex:none}
+#kshare:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#share p{margin:14px 0 0;font-size:15px;opacity:.9}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9;background:#191919e6;color:#fff;font-size:14px;padding:10px 16px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+</style>
 <main id="book"></main>
+<div id="toast" role="status"></div>
 
 <style>
 #snow{position:absolute;left:0;top:0;pointer-events:none;width:100%;height:100%}
@@ -60,6 +71,39 @@ const book = document.getElementById('book');
 book.innerHTML = PAGES.length
   ? PAGES.map((s,i)=>`<section class="page"><img src="${s}" alt="초대장 ${i+1}페이지" ${i?'loading="lazy"':''}></section>`).join('')
   : SAMPLE.map(([c,t,d])=>`<section class="page" style="background:${c}"><div class="ph"><h2>${t}</h2><p>${d}</p><small>예시 화면입니다</small></div></section>`).join('');
+
+book.insertAdjacentHTML('beforeend',`<section id="share">
+  <button id="kshare" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#3a1d1d" d="M16 5C9.4 5 4 9.2 4 14.4c0 3.3 2.2 6.2 5.6 7.9l-1.2 4.4c-.1.4.3.7.6.5l5.2-3.4c.6.1 1.2.1 1.8.1 6.6 0 12-4.2 12-9.5S22.6 5 16 5z"/></svg>카카오톡으로 공유하기</button>
+  <p>친구와 가족에게 초대장을 보내 보세요</p>
+</section>`);
+// ── 카카오톡 공유 ──────────────────────────────
+// 카카오 디벨로퍼스 [앱] > [플랫폼 키] > [JavaScript 키] 값을 아래 따옴표 안에 넣으세요
+const KAKAO_KEY = 'afd7782aa76fc9940a185ea1171bfa8c';
+const BASE = 'https://joongshinchurch.github.io/christmas-invite/';
+const toast=document.getElementById('toast');
+function say(m){toast.textContent=m;toast.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('show'),2200)}
+let kakaoOK=false;
+try{ if(KAKAO_KEY && window.Kakao){ if(!Kakao.isInitialized()) Kakao.init(KAKAO_KEY); kakaoOK=Kakao.isInitialized(); } }catch(e){}
+document.getElementById('kshare').addEventListener('click',()=>{
+  if(kakaoOK){
+    try{
+      Kakao.Share.sendDefault({
+        objectType:'feed',
+        content:{
+          title:'중신교회 크리스마스 이브 페스티벌에 초대합니다',
+          description:'2026.12.24(목) 중신교회 1층 성전',
+          imageUrl:BASE+'images/thumb.jpg', imageWidth:800, imageHeight:800,
+          link:{mobileWebUrl:BASE, webUrl:BASE}
+        },
+        buttons:[{title:'초대장 보기', link:{mobileWebUrl:BASE, webUrl:BASE}}]
+      });
+      return;
+    }catch(e){}
+  }
+  // 카카오 키가 없거나 실패하면: 휴대폰 공유창 → 안 되면 링크 복사
+  if(navigator.share){ navigator.share({title:'중신교회 크리스마스 이브 페스티벌에 초대합니다',url:BASE}).catch(()=>{}); return; }
+  (navigator.clipboard?navigator.clipboard.writeText(BASE):Promise.reject()).then(()=>say('초대장 링크를 복사했어요')).catch(()=>say(BASE));
+});
 
 // 눈 내리는 효과: 맨 위 첫 이미지(바닥이 끝나는 곳까지)에만 적용
 const cv = document.createElement('canvas'); cv.id='snow';
