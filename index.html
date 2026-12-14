@@ -8,9 +8,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="중신교회 크리스마스 이브 페스티벌에 초대합니다">
 <meta property="og:description" content="2026.12.24(목) 중신교회 1층 성전">
-<meta property="og:image" content="https://joongshinchurch.github.io/christmas-invite/images/thumb-wide2.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="https://joongshinchurch.github.io/christmas-invite/images/thumb.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
 <meta property="og:url" content="https://joongshinchurch.github.io/christmas-invite/">
 <meta property="og:locale" content="ko_KR">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,15 +97,18 @@ const img1=first.querySelector('img');
 if(img1.complete&&img1.naturalWidth) startSnow(); else img1.addEventListener('load',startSnow);
 
 // 배경음악 (music-90.mp3, 원본 대비 90% 속도, 반복 재생)
-// 아이폰 무음 모드를 따름: 무음 스위치가 켜져 있으면 소리 없음 (iOS 16.4 이상)
-try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+// 아이폰 무음 모드에서도 ♪를 누르면 재생 (iOS 16.4 이상)
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 const audio=new Audio('music-90.mp3');audio.loop=true;audio.preload='auto';audio.volume=.6;
 let on=false;
 const mute=document.getElementById('mute');
 function setIcon(){mute.classList.toggle('on',on);mute.setAttribute('aria-label',on?'음악 끄기':'음악 켜기')}
 function toggle(){
   if(on){audio.pause();on=false;setIcon()}
-  else audio.play().then(()=>{on=true;setIcon()}).catch(()=>{});
+  else{
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    audio.play().then(()=>{on=true;setIcon()}).catch(()=>{});
+  }
 }
 // 초기값은 음악 꺼짐: 사용자가 ♪ 버튼을 눌러야 재생됩니다
 mute.addEventListener('click',toggle);
