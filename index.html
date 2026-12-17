@@ -140,10 +140,10 @@ if(window.ResizeObserver) new ResizeObserver(size).observe(first);
 const img1=first.querySelector('img');
 if(img1.complete&&img1.naturalWidth) startSnow(); else img1.addEventListener('load',startSnow);
 
-// 배경음악 (music-90.mp3, 원본 대비 90% 속도, 반복 재생)
+// 배경음악 A안: The First Noel (music-noel.mp3, 원본 속도, 반복 재생)
 // 아이폰 무음 모드에서도 ♪를 누르면 재생 (iOS 16.4 이상)
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-const audio=new Audio('music-90.mp3');audio.loop=true;audio.preload='auto';audio.volume=.6;
+const audio=new Audio('music-noel.mp3');audio.loop=true;audio.preload='auto';audio.volume=.6;
 let on=false;
 const mute=document.getElementById('mute');
 function setIcon(){mute.classList.toggle('on',on);mute.setAttribute('aria-label',on?'음악 끄기':'음악 켜기')}
